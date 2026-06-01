@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eksplorasi Matematika Kelas 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAFAF9;
+            color: #292524;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid #E7E5E4;
+            border-radius: 1rem;
+        }
+
+        .nav-btn.active {
+            background-color: #0F766E;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .nav-btn {
+            transition: all 0.2s ease-in-out;
+        }
+
+        input, select {
+            border: 1px solid #D6D3D1;
+            background-color: #F5F5F4;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0F766E;
+            background-color: #FFFFFF;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #E7E5E4;
+            text-align: center;
+        }
+        th {
+            background-color: #F5F5F4;
+            font-weight: 600;
+            color: #44403C;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Chosen Palette: Calm Harmony (Warm Neutrals: Stone-50 to Stone-800, Accents: Teal-700 for Primary interactions, Amber-600 for highlights/secondary elements) -->
+    <!-- Application Structure Plan: The SPA is structured as a centralized learning dashboard with a top navigation bar dividing the content into four distinct thematic chapters: Statistika, Barisan & Deret, Trigonometri, and Peluang. This structure was chosen because the source report covers four heavily distinct mathematical domains. Presenting them sequentially in a long scroll would be overwhelming. Tabbed navigation allows users to focus on one domain at a time. Each section begins with an introductory overview, followed by interactive modules (calculators, simulators) and theoretical tables to synthesize the formulas actively. -->
+    <!-- Visualization & Content Choices: 
+         - Statistika: Uses dynamic text blocks for formulas and a Chart.js Bar Chart to visualize a frequency distribution. An interactive array calculator allows users to input numbers and instantly see Mean, Median, Mode, and Range, turning static formulas into an active exploration tool. 
+         - Barisan & Deret: Uses HTML/CSS grid for formula cards. Implemented a Sequence Generator (JS) where users input a, b/r, and n to visualize the sequence expansion and calculate Un and Sn, fulfilling the goal of understanding sequence behavior. 
+         - Trigonometri: Uses structured HTML tables for quadrant rules and special angles. Implemented an interactive Angle Converter and Polar/Cartesian coordinate converter to actively demonstrate the relationships detailed in the report. 
+         - Peluang: Uses a dynamic Dice Roll Simulator paired with a Chart.js Pie Chart. This allows users to generate empirical data (Frekuensi Relatif) and compare it against theoretical probability (Peluang Teoritis), which is a core concept in the report. 
+         All visualizations rely on DOM manipulation, Tailwind layouts, and Chart.js. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <nav class="bg-white sticky top-0 z-50 border-b border-stone-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between h-auto md:h-16 py-4 md:py-0 items-center">
+                <div class="flex-shrink-0 flex items-center mb-4 md:mb-0">
+                    <span class="text-2xl font-bold text-teal-700">&#8721; Math<span class="text-amber-600">X</span></span>
+                </div>
+                <div class="flex flex-wrap justify-center space-x-2 md:space-x-4">
+                    <button class="nav-btn active px-4 py-2 rounded-full text-sm font-medium text-stone-600 hover:bg-stone-100" data-target="statistika">Statistika</button>
+                    <button class="nav-btn px-4 py-2 rounded-full text-sm font-medium text-stone-600 hover:bg-stone-100" data-target="deret">Barisan & Deret</button>
+                    <button class="nav-btn px-4 py-2 rounded-full text-sm font-medium text-stone-600 hover:bg-stone-100" data-target="trigo">Trigonometri</button>
+                    <button class="nav-btn px-4 py-2 rounded-full text-sm font-medium text-stone-600 hover:bg-stone-100" data-target="peluang">Peluang</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <section id="statistika" class="tab-content active">
+            <div class="mb-8 text-center max-w-3xl mx-auto">
+                <h1 class="text-4xl font-bold text-stone-800 mb-4">Statistika Deskriptif & Inferensial</h1>
+                <p class="text-lg text-stone-600">Bagian ini akan memandu Anda memahami metode pengumpulan, pengolahan, dan penyajian data. Anda akan mempelajari ukuran pemusatan (Mean, Median, Modus) serta ukuran penyebaran data melalui alat interaktif di bawah ini.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                <div class="glass-card p-6 col-span-1">
+                    <h2 class="text-xl font-bold text-teal-700 mb-4">&#128202; Istilah Dasar</h2>
+                    <ul class="space-y-3 text-sm text-stone-700">
+                        <li><strong class="text-stone-900">Populasi:</strong> Keseluruhan objek penelitian.</li>
+                        <li><strong class="text-stone-900">Sampel:</strong> Sebagian dari populasi yang mewakili.</li>
+                        <li><strong class="text-stone-900">Data:</strong> Kumpulan informasi atau angka.</li>
+                        <li><strong class="text-stone-900">Datum:</strong> Satu satuan informasi tunggal.</li>
+                    </ul>
+                    <h2 class="text-xl font-bold text-teal-700 mt-6 mb-4">&#128200; Penyajian Data</h2>
+                    <ul class="space-y-3 text-sm text-stone-700">
+                        <li><strong class="text-stone-900">Diagram Pencar:</strong> Melihat korelasi dua variabel (X, Y).</li>
+                        <li><strong class="text-stone-900">Box Plot:</strong> Menunjukkan 5 serangkai statistika (Min, Q1, Q2, Q3, Max).</li>
+                        <li><strong class="text-stone-900">Ogif Positif & Negatif:</strong> Kurva frekuensi kumulatif kurang dari dan lebih dari.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card p-6 col-span-1 lg:col-span-2">
+                    <h2 class="text-xl font-bold text-teal-700 mb-4">&#128290; Kalkulator Pemusatan Data (Data Tunggal)</h2>
+                    <p class="text-sm text-stone-600 mb-4">Masukkan deretan angka dipisahkan dengan koma untuk menganalisis pemusatan dan penyebaran datanya.</p>
+                    
+                    <input type="text" id="stat-input" class="w-full p-3 rounded-lg mb-4 text-lg" value="70, 80, 85, 90, 80, 75, 95" placeholder="Contoh: 4, 5, 6, 6, 9">
+                    <button id="calc-stat-btn" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 px-4 rounded-lg transition-colors">Analisis Data</button>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                        <div class="bg-stone-100 p-4 rounded-lg text-center border border-stone-200">
+                            <div class="text-xs text-stone-500 font-bold uppercase tracking-wider mb-1">Mean (Rata-rata)</div>
+                            <div id="stat-mean" class="text-2xl font-bold text-teal-800">-</div>
+                        </div>
+                        <div class="bg-stone-100 p-4 rounded-lg text-center border border-stone-200">
+                            <div class="text-xs text-stone-500 font-bold uppercase tracking-wider mb-1">Median (Tengah)</div>
+                            <div id="stat-median" class="text-2xl font-bold text-teal-800">-</div>
+                        </div>
+                        <div class="bg-stone-100 p-4 rounded-lg text-center border border-stone-200">
+                            <div class="text-xs text-stone-500 font-bold uppercase tracking-wider mb-1">Modus (Sering)</div>
+                            <div id="stat-modus" class="text-2xl font-bold text-teal-800">-</div>
+                        </div>
+                        <div class="bg-stone-100 p-4 rounded-lg text-center border border-stone-200">
+                            <div class="text-xs text-stone-500 font-bold uppercase tracking-wider mb-1">Jangkauan (Range)</div>
+                            <div id="stat-range" class="text-2xl font-bold text-teal-800">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-6">
+                <h2 class="text-xl font-bold text-teal-700 mb-4 text-center">&#128202; Visualisasi Histogram Data Kelompok</h2>
+                <p class="text-sm text-stone-600 text-center mb-6">Contoh representasi distribusi frekuensi berkelompok seperti yang dijelaskan pada aturan Sturges dan penentuan tepi kelas.</p>
+                <div class="chart-container">
+                    <canvas id="statChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="deret" class="tab-content">
+            <div class="mb-8 text-center max-w-3xl mx-auto">
+                <h1 class="text-4xl font-bold text-stone-800 mb-4">Barisan dan Deret</h1>
+                <p class="text-lg text-stone-600">Pelajari pola urutan bilangan. Bagian ini mengeksplorasi perbedaan mendasar antara pola Aritmetika (selisih tetap) dan Geometri (rasio tetap), serta penerapannya pada bunga dan pertumbuhan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="glass-card p-6 border-l-4 border-l-teal-600">
+                    <h2 class="text-2xl font-bold text-stone-800 mb-2">Aritmetika</h2>
+                    <p class="text-stone-600 text-sm mb-4">Memiliki selisih/beda (b) yang selalu tetap antar suku berurutan.</p>
+                    <div class="bg-stone-50 p-3 rounded mb-2 font-mono text-sm border border-stone-200">Suku ke-n (Un): a + (n-1)b</div>
+                    <div class="bg-stone-50 p-3 rounded font-mono text-sm border border-stone-200">Jumlah n suku (Sn): (n/2) &times; (2a + (n-1)b)</div>
+                </div>
+                <div class="glass-card p-6 border-l-4 border-l-amber-500">
+                    <h2 class="text-2xl font-bold text-stone-800 mb-2">Geometri</h2>
+                    <p class="text-stone-600 text-sm mb-4">Memiliki rasio/pengali (r) yang selalu tetap antar suku berurutan.</p>
+                    <div class="bg-stone-50 p-3 rounded mb-2 font-mono text-sm border border-stone-200">Suku ke-n (Un): a &times; r^(n-1)</div>
+                    <div class="bg-stone-50 p-3 rounded font-mono text-sm border border-stone-200">Jumlah (Sn): a(r^n - 1) / (r - 1) jika r &gt; 1</div>
+                </div>
+            </div>
+
+            <div class="glass-card p-8">
+                <h2 class="text-2xl font-bold text-center text-teal-700 mb-6">&#9881; Generator Barisan & Deret</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1">Jenis Pola</label>
+                        <select id="seq-type" class="w-full p-2 rounded-lg">
+                            <option value="arithmetic">Aritmetika</option>
+                            <option value="geometric">Geometri</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1">Suku Pertama (a)</label>
+                        <input type="number" id="seq-a" class="w-full p-2 rounded-lg" value="2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1" id="seq-step-label">Beda (b)</label>
+                        <input type="number" id="seq-step" class="w-full p-2 rounded-lg" value="3">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1">Cari hingga n</label>
+                        <input type="number" id="seq-n" class="w-full p-2 rounded-lg" value="10" min="1" max="100">
+                    </div>
+                </div>
+                
+                <button id="calc-seq-btn" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 px-4 rounded-lg transition-colors mb-6">Hasilkan Barisan</button>
+
+                <div class="bg-stone-800 text-green-400 p-6 rounded-lg font-mono text-sm overflow-x-auto shadow-inner">
+                    <div class="mb-4">
+                        <span class="text-stone-400">Hasil Barisan: </span>
+                        <span id="seq-output-array" class="break-words font-bold text-white">Klik tombol untuk melihat hasil...</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-stone-600 pt-4">
+                        <div>
+                            <span class="text-stone-400">Nilai Suku ke-n (Un): </span>
+                            <span id="seq-output-un" class="text-xl text-white font-bold">-</span>
+                        </div>
+                        <div>
+                            <span class="text-stone-400">Jumlah n suku (Sn): </span>
+                            <span id="seq-output-sn" class="text-xl text-amber-400 font-bold">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="trigo" class="tab-content">
+            <div class="mb-8 text-center max-w-3xl mx-auto">
+                <h1 class="text-4xl font-bold text-stone-800 mb-4">Trigonometri</h1>
+                <p class="text-lg text-stone-600">Eksplorasi hubungan sudut dan sisi, konversi koordinat, dan identitas trigonometri. Bagian ini berfokus pada pemahaman spasial dari fungsi sin, cos, dan tan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="glass-card p-6">
+                    <h2 class="text-xl font-bold text-teal-700 mb-4">&#10227; Konversi Sudut (Derajat &harr; Radian)</h2>
+                    <p class="text-sm text-stone-600 mb-4">Satu putaran penuh = 360&deg; = 2&pi; rad.</p>
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-stone-500 uppercase mb-1">Derajat (&deg;)</label>
+                            <input type="number" id="trigo-deg" class="w-full p-3 rounded-lg text-lg" value="60">
+                        </div>
+                        <div class="text-2xl text-stone-400 mt-4">&harr;</div>
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-stone-500 uppercase mb-1">Radian (rad)</label>
+                            <input type="number" id="trigo-rad" class="w-full p-3 rounded-lg text-lg" value="1.047">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6">
+                    <h2 class="text-xl font-bold text-teal-700 mb-4">&#128176; Relasi Sudut (ALL-SIN-TAN-COS)</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr>
+                                    <th>Kuadran</th>
+                                    <th>Sudut</th>
+                                    <th>Positif</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>I</td>
+                                    <td>0&deg; - 90&deg;</td>
+                                    <td class="font-bold text-teal-600">Semua</td>
+                                </tr>
+                                <tr>
+                                    <td>II</td>
+                                    <td>90&deg; - 180&deg;</td>
+                                    <td class="font-bold text-teal-600">Sinus</td>
+                                </tr>
+                                <tr>
+                                    <td>III</td>
+                                    <td>180&deg; - 270&deg;</td>
+                                    <td class="font-bold text-teal-600">Tangen</td>
+                                </tr>
+                                <tr>
+                                    <td>IV</td>
+                                    <td>270&deg; - 360&deg;</td>
+                                    <td class="font-bold text-teal-600">Cosinus</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-8">
+                <h2 class="text-2xl font-bold text-center text-teal-700 mb-2">&#128390; Konversi Koordinat</h2>
+                <p class="text-center text-stone-600 text-sm mb-8">Ubah antara Kartesius (x, y) dan Kutub/Polar (r, &alpha;&deg;).</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-stone-50 p-6 rounded-xl border border-stone-200">
+                        <h3 class="font-bold text-stone-800 mb-4 text-center">Kutub &rarr; Kartesius</h3>
+                        <div class="flex space-x-2 mb-4">
+                            <input type="number" id="polar-r" class="w-1/2 p-2 rounded-lg" placeholder="Jari-jari (r)" value="6">
+                            <input type="number" id="polar-a" class="w-1/2 p-2 rounded-lg" placeholder="Sudut (&alpha;&deg;)" value="45">
+                        </div>
+                        <button id="btn-to-cartesian" class="w-full bg-stone-700 hover:bg-stone-800 text-white py-2 rounded-lg mb-4 text-sm font-bold">Hitung (x, y)</button>
+                        <div class="text-center p-3 bg-white border border-stone-200 rounded text-lg font-mono" id="res-cartesian">x: 4.24 | y: 4.24</div>
+                    </div>
+
+                    <div class="bg-stone-50 p-6 rounded-xl border border-stone-200">
+                        <h3 class="font-bold text-stone-800 mb-4 text-center">Kartesius &rarr; Kutub</h3>
+                        <div class="flex space-x-2 mb-4">
+                            <input type="number" id="cart-x" class="w-1/2 p-2 rounded-lg" placeholder="Sumbu x" value="-4">
+                            <input type="number" id="cart-y" class="w-1/2 p-2 rounded-lg" placeholder="Sumbu y" value="4">
+                        </div>
+                        <button id="btn-to-polar" class="w-full bg-stone-700 hover:bg-stone-800 text-white py-2 rounded-lg mb-4 text-sm font-bold">Hitung (r, &alpha;&deg;)</button>
+                        <div class="text-center p-3 bg-white border border-stone-200 rounded text-lg font-mono" id="res-polar">r: 5.66 | &alpha;: 135&deg;</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="peluang" class="tab-content">
+            <div class="mb-8 text-center max-w-3xl mx-auto">
+                <h1 class="text-4xl font-bold text-stone-800 mb-4">Peluang & Pencacahan</h1>
+                <p class="text-lg text-stone-600">Memahami probabilitas melalui kaidah pencacahan, faktorial, dan analisis ruang sampel. Gunakan simulator di bawah untuk melihat bagaimana frekuensi empiris mendekati peluang teoritis pada percobaan berulang.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="glass-card p-6">
+                    <h2 class="text-xl font-bold text-teal-700 mb-4">&#10071; Faktorial (n!)</h2>
+                    <p class="text-sm text-stone-600 mb-4">Perkalian mundur bilangan asli sampai 1. Ingat: 0! = 1.</p>
+                    <div class="flex space-x-2">
+                        <input type="number" id="fact-n" class="w-2/3 p-3 rounded-lg text-lg text-center" value="5" min="0" max="20">
+                        <button id="btn-fact" class="w-1/3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition-colors">Hitung</button>
+                    </div>
+                    <div class="mt-4 text-center text-3xl font-bold text-stone-800" id="fact-res">120</div>
+                </div>
+
+                <div class="glass-card p-6 col-span-1 lg:col-span-2">
+                    <h2 class="text-xl font-bold text-teal-700 mb-4">&#128220; Konsep Utama Peluang</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-stone-50 p-4 rounded border border-stone-200">
+                            <div class="font-bold text-stone-800 mb-1">Rumus Dasar P(A)</div>
+                            <div class="text-sm text-stone-600">P(A) = n(A) / n(S)<br>Peluang kejadian A adalah banyaknya kejadian A dibagi total kemungkinan (Ruang Sampel).</div>
+                        </div>
+                        <div class="bg-stone-50 p-4 rounded border border-stone-200">
+                            <div class="font-bold text-stone-800 mb-1">Peluang Komplemen</div>
+                            <div class="text-sm text-stone-600">P(A&apos;) = 1 - P(A)<br>Peluang TIDAK terjadinya suatu kejadian.</div>
+                        </div>
+                        <div class="bg-stone-50 p-4 rounded border border-stone-200">
+                            <div class="font-bold text-stone-800 mb-1">Frekuensi Harapan (FH)</div>
+                            <div class="text-sm text-stone-600">FH = n &times; P(A)<br>Perkiraan kejadian muncul dari n percobaan teoritis.</div>
+                        </div>
+                        <div class="bg-stone-50 p-4 rounded border border-stone-200">
+                            <div class="font-bold text-stone-800 mb-1">Aturan Pencacahan</div>
+                            <div class="text-sm text-stone-600"><strong>ATAU:</strong> Ditambahkan (Saling eksklusif)<br><strong>DAN:</strong> Dikalikan (Terjadi bersamaan)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-8">
+                <h2 class="text-2xl font-bold text-center text-teal-700 mb-2">&#127922; Simulator Pelemparan Dadu</h2>
+                <p class="text-center text-stone-600 text-sm mb-6">Membuktikan Hukum Bilangan Besar: Semakin banyak percobaan, Frekuensi Relatif akan semakin mendekati Peluang Teoritis (16.67% per sisi).</p>
+                
+                <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 mb-8">
+                    <label class="font-medium text-stone-700">Jumlah Lemparan (n):</label>
+                    <select id="dice-rolls" class="p-2 rounded-lg w-full md:w-auto">
+                        <option value="60">60 Kali</option>
+                        <option value="600">600 Kali</option>
+                        <option value="6000">6000 Kali</option>
+                    </select>
+                    <button id="btn-roll" class="bg-teal-700 hover:bg-teal-800 text-white font-bold py-2 px-6 rounded-lg w-full md:w-auto transition-colors">Simulasikan</button>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="chart-container w-full md:w-1/2" style="height: 300px; max-width: 400px;">
+                        <canvas id="diceChart"></canvas>
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr>
+                                    <th>Mata Dadu</th>
+                                    <th>Frekuensi Muncul</th>
+                                    <th>Frek. Relatif (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dice-table-body">
+                                <tr><td colspan="3" class="text-stone-400 italic">Klik simulasikan untuk memulai eksperimen.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-stone-200 mt-12 py-8 text-center text-stone-500 text-sm">
+        <p>Eksplorasi Matematika Kelas 10 &copy; Halaman Tunggal Interaktif</p>
+    </footer>
+
+    <script>
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const sections = document.querySelectorAll('.tab-content');
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                navBtns.forEach(b => b.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.target).classList.add('active');
+            });
+        });
+
+        const ctxStat = document.getElementById('statChart').getContext('2d');
+        let statChart = new Chart(ctxStat, {
+            type: 'bar',
+            data: {
+                labels: ['30-34', '35-39', '40-44', '45-49', '50-54', '55-59'],
+                datasets: [{
+                    label: 'Frekuensi Kelompok',
+                    data: [5, 8, 10, 9, 6, 2],
+                    backgroundColor: 'rgba(15, 118, 110, 0.7)',
+                    borderColor: 'rgba(15, 118, 110, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#E7E5E4' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) { label += ': '; }
+                                if (context.parsed.y !== null) { label += context.parsed.y; }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        document.getElementById('calc-stat-btn').addEventListener('click', () => {
+            const inputStr = document.getElementById('stat-input').value;
+            const rawArr = inputStr.split(',').map(item => parseFloat(item.trim())).filter(n => !isNaN(n));
+            
+            if(rawArr.length === 0) {
+                alert("Masukkan angka yang valid dipisahkan koma.");
+                return;
+            }
+
+            const sum = rawArr.reduce((a, b) => a + b, 0);
+            const mean = sum / rawArr.length;
+
+            const sorted = [...rawArr].sort((a, b) => a - b);
+            const mid = Math.floor(sorted.length / 2);
+            const median = sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+
+            const counts = {};
+            let maxCount = 0;
+            let modes = [];
+            sorted.forEach(num => {
+                counts[num] = (counts[num] || 0) + 1;
+                if (counts[num] > maxCount) {
+                    maxCount = counts[num];
+                    modes = [num];
+                } else if (counts[num] === maxCount) {
+                    if(!modes.includes(num)) modes.push(num);
+                }
+            });
+            const modusStr = maxCount === 1 ? "Tidak ada" : modes.join(', ');
+            
+            const range = sorted[sorted.length - 1] - sorted[0];
+
+            document.getElementById('stat-mean').textContent = mean.toFixed(2);
+            document.getElementById('stat-median').textContent = median.toFixed(2);
+            document.getElementById('stat-modus').textContent = modusStr;
+            document.getElementById('stat-range').textContent = range.toFixed(2);
+        });
+
+        document.getElementById('seq-type').addEventListener('change', (e) => {
+            document.getElementById('seq-step-label').textContent = e.target.value === 'arithmetic' ? 'Beda (b)' : 'Rasio (r)';
+        });
+
+        document.getElementById('calc-seq-btn').addEventListener('click', () => {
+            const type = document.getElementById('seq-type').value;
+            const a = parseFloat(document.getElementById('seq-a').value);
+            const step = parseFloat(document.getElementById('seq-step').value);
+            const n = parseInt(document.getElementById('seq-n').value);
+
+            let sequence = [];
+            let un = 0;
+            let sn = 0;
+
+            if (type === 'arithmetic') {
+                for(let i=0; i<n; i++) sequence.push(a + i*step);
+                un = a + (n-1)*step;
+                sn = (n/2) * (2*a + (n-1)*step);
+            } else {
+                for(let i=0; i<n; i++) sequence.push(a * Math.pow(step, i));
+                un = a * Math.pow(step, n-1);
+                if (step === 1) {
+                    sn = a * n;
+                } else {
+                    sn = a * (Math.pow(step, n) - 1) / (step - 1);
+                }
+            }
+
+            const maxDisplay = 15;
+            let displaySeq = sequence.slice(0, maxDisplay).map(num => Number.isInteger(num) ? num : num.toFixed(2)).join(', ');
+            if (n > maxDisplay) displaySeq += `, ... (hingga suku ke-${n})`;
+
+            document.getElementById('seq-output-array').textContent = displaySeq;
+            document.getElementById('seq-output-un').textContent = Number.isInteger(un) ? un : un.toFixed(4);
+            document.getElementById('seq-output-sn').textContent = Number.isInteger(sn) ? sn : sn.toFixed(4);
+        });
+
+        const degInput = document.getElementById('trigo-deg');
+        const radInput = document.getElementById('trigo-rad');
+        
+        degInput.addEventListener('input', () => {
+            const val = parseFloat(degInput.value);
+            if(!isNaN(val)) radInput.value = (val * Math.PI / 180).toFixed(4);
+        });
+        
+        radInput.addEventListener('input', () => {
+            const val = parseFloat(radInput.value);
+            if(!isNaN(val)) degInput.value = (val * 180 / Math.PI).toFixed(2);
+        });
+
+        document.getElementById('btn-to-cartesian').addEventListener('click', () => {
+            const r = parseFloat(document.getElementById('polar-r').value);
+            const a = parseFloat(document.getElementById('polar-a').value);
+            const rad = a * Math.PI / 180;
+            const x = r * Math.cos(rad);
+            const y = r * Math.sin(rad);
+            document.getElementById('res-cartesian').textContent = `x: ${x.toFixed(2)} | y: ${y.toFixed(2)}`;
+        });
+
+        document.getElementById('btn-to-polar').addEventListener('click', () => {
+            const x = parseFloat(document.getElementById('cart-x').value);
+            const y = parseFloat(document.getElementById('cart-y').value);
+            const r = Math.sqrt(x*x + y*y);
+            let a = Math.atan2(y, x) * 180 / Math.PI;
+            if (a < 0) a += 360;
+            document.getElementById('res-polar').textContent = `r: ${r.toFixed(2)} | \u03B1: ${a.toFixed(1)}\u00B0`;
+        });
+
+        document.getElementById('btn-fact').addEventListener('click', () => {
+            const n = parseInt(document.getElementById('fact-n').value);
+            if (n < 0 || n > 170) {
+                document.getElementById('fact-res').textContent = 'Error';
+                return;
+            }
+            let res = 1;
+            for(let i=2; i<=n; i++) res *= i;
+            document.getElementById('fact-res').textContent = res.toLocaleString('id-ID');
+        });
+
+        const ctxDice = document.getElementById('diceChart').getContext('2d');
+        let diceChart = new Chart(ctxDice, {
+            type: 'pie',
+            data: {
+                labels: ['Sisi 1', 'Sisi 2', 'Sisi 3', 'Sisi 4', 'Sisi 5', 'Sisi 6'],
+                datasets: [{
+                    data: [1, 1, 1, 1, 1, 1],
+                    backgroundColor: [
+                        '#0F766E', '#14B8A6', '#F59E0B', '#D97706', '#78716C', '#44403C'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right' }
+                }
+            }
+        });
+
+        document.getElementById('btn-roll').addEventListener('click', () => {
+            const rolls = parseInt(document.getElementById('dice-rolls').value);
+            let counts = [0, 0, 0, 0, 0, 0];
+            
+            for(let i=0; i<rolls; i++) {
+                const face = Math.floor(Math.random() * 6);
+                counts[face]++;
+            }
+
+            diceChart.data.datasets[0].data = counts;
+            diceChart.update();
+
+            const tbody = document.getElementById('dice-table-body');
+            tbody.innerHTML = '';
+            for(let i=0; i<6; i++) {
+                const relFreq = ((counts[i] / rolls) * 100).toFixed(2);
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="font-bold">&#985${6+i}; ${i+1}</td>
+                        <td>${counts[i]}</td>
+                        <td class="${Math.abs(relFreq - 16.67) < 1.5 ? 'text-teal-600 font-bold' : ''}">${relFreq}%</td>
+                    </tr>
+                `;
+            }
+        });
+
+    </script>
+</body>
+</html>
